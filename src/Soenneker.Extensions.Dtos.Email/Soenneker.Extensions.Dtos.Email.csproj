@@ -50,7 +50,7 @@
         <PackageReference Include="Soenneker.Dtos.Email" Version="11.0.338" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.708" />
+        <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.709" />
         <PackageReference Include="Soenneker.Extensions.String" Version="11.0.832" />
     </ItemGroup>
 </Project>
