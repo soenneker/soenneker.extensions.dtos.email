@@ -47,10 +47,10 @@
 
     <ItemGroup>
         <PackageReference Include="MimeKit" Version="5.0.0" />
-        <PackageReference Include="Soenneker.Dtos.Email" Version="11.0.339" />
+        <PackageReference Include="Soenneker.Dtos.Email" Version="11.0.341" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.709" />
-        <PackageReference Include="Soenneker.Extensions.String" Version="11.0.833" />
+        <PackageReference Include="Soenneker.Extensions.Enumerable" Version="11.0.710" />
+        <PackageReference Include="Soenneker.Extensions.String" Version="11.0.834" />
     </ItemGroup>
 </Project>
