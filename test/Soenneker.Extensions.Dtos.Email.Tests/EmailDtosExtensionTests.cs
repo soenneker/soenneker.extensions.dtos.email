@@ -16,9 +16,23 @@ public class EmailDtosExtensionTests : HostedUnitTest
     }
 
     [Test]
-    public void Default()
+    public void KeepsRecipientOrderAndSkipsBlankAddresses()
     {
+        var dto = new EmailDto
+        {
+            To = ["first@example.org", " ", "second@example.org"],
+            Cc = ["cc@example.org", ""],
+            Bcc = ["one@example.org", "two@example.org"],
+            Name = "Sender",
+            Address = "sender@example.org",
+            Subject = "Subject",
+            Body = "Body"
+        };
 
+        using var message = dto.ToMimeMessage(NullLogger.Instance);
+        if (message.To.Count != 2 || message.Cc.Count != 1 || message.Bcc.Count != 2 ||
+            message.To[0].ToString() != "first@example.org" || message.To[1].ToString() != "second@example.org")
+            throw new InvalidOperationException("Unexpected recipient order or count.");
     }
 
     [Test]

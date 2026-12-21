@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 using MimeKit;
 using Soenneker.Dtos.Email;
@@ -41,47 +42,15 @@ public static class EmailDtoExtension
 
         var message = new MimeMessage();
 
-        foreach (string recipient in emailDto.To)
-        {
-            if (recipient.IsNullOrWhiteSpace())
-            {
-                logger.LogError("A recipient address was null or whitespace and was skipped");
-                continue;
-            }
-
-            message.To.Add(new MailboxAddress("", recipient));
-        }
-
+        AddRecipients(message.To, emailDto.To, logger, "A recipient address was null or whitespace and was skipped");
         if (message.To.Count == 0)
             throw new InvalidOperationException("Missing usable recipients for email");
 
-        if (emailDto.Cc.Populated())
-        {
-            foreach (string cc in emailDto.Cc!)
-            {
-                if (cc.IsNullOrWhiteSpace())
-                {
-                    logger.LogError("A Cc address was null or whitespace and was skipped");
-                    continue;
-                }
+        if (emailDto.Cc is { Count: > 0 } cc)
+            AddRecipients(message.Cc, cc, logger, "A Cc address was null or whitespace and was skipped");
 
-                message.Cc.Add(new MailboxAddress("", cc));
-            }
-        }
-
-        if (emailDto.Bcc.Populated())
-        {
-            foreach (string bcc in emailDto.Bcc!)
-            {
-                if (bcc.IsNullOrWhiteSpace())
-                {
-                    logger.LogError("A Bcc address was null or whitespace and was skipped");
-                    continue;
-                }
-
-                message.Bcc.Add(new MailboxAddress("", bcc));
-            }
-        }
+        if (emailDto.Bcc is { Count: > 0 } bcc)
+            AddRecipients(message.Bcc, bcc, logger, "A Bcc address was null or whitespace and was skipped");
 
         if (!emailDto.ReplyTo.IsNullOrWhiteSpace())
         {
@@ -141,5 +110,33 @@ public static class EmailDtoExtension
         }
 
         return message;
+    }
+
+    private static void AddRecipients(InternetAddressList target, List<string> recipients, ILogger logger, string warning)
+    {
+        // Adding a range updates the MIME header once for the entire list.
+        if (recipients.Count == 1)
+        {
+            string address = recipients[0];
+            if (address.IsNullOrWhiteSpace())
+                logger.LogError(warning);
+            else
+                target.Add(new MailboxAddress(string.Empty, address));
+
+            return;
+        }
+
+        target.AddRange(GetAddresses(recipients, logger, warning));
+    }
+
+    private static IEnumerable<InternetAddress> GetAddresses(List<string> recipients, ILogger logger, string warning)
+    {
+        foreach (string address in recipients)
+        {
+            if (address.IsNullOrWhiteSpace())
+                logger.LogError(warning);
+            else
+                yield return new MailboxAddress(string.Empty, address);
+        }
     }
 }
