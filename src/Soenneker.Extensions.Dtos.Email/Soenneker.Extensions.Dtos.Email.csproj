@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="MimeKit" Version="5.2.0" />
+        <PackageReference Include="MimeKit" Version="5.2.1" />
         <PackageReference Include="Soenneker.Dtos.Email" Version="11.0.358" />
     </ItemGroup>
     <ItemGroup>
